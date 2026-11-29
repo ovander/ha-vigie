@@ -5,8 +5,8 @@
 | Item | Value |
 |---|---|
 | Document ID | HA-SAIL-SPEC-001 |
-| Version | 0.39 (draft) |
-| Date | 2026-11-23 |
+| Version | 0.40 (draft) |
+| Date | 2026-11-29 |
 | Owner | Olivier (Garnet & Jade Consulting) |
 | Status | Draft — open decisions in §14 |
 | Project name / domain | **Vigie** / `vigie` (OD-01 resolved) |
@@ -18,6 +18,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 0.40 | 2026-11-29 | WP43 (#129), user's report: §9.8 *Recenter* put the anchor on the boat when the boat had barely swung (GPS noise around the boat fitted a 3–5 m circle). The swing must now span at least 10 m, fit a circle of at least 10 m and lie on it (RMS residual ≤ 20 % of the radius). |
 | 0.39 | 2026-11-23 | WP42 (#125), owner's decision: §9.10 and OD-45 amended. Obtaining both noforeignland keys (boat and integration) is the end user's responsibility; the uploader provides none. The integration key field is required while no key is built in; format check relaxed to 8–128 characters without a space; Reconfigure keeps the integration key when its field is left empty. |
 | 0.38 | 2026-11-22 | WP41 (#111 follow-up, user's request): §9.1 `position_dm`, the own position as text in degrees and minutes, as on a chartplotter (`43° 30.000′ N 7° 15.500′ E`), the tracker's 5 m dead-band; `geo.format_dm`. |
 | 0.37 | 2026-11-20 | #116 follow-up: §2.1 and §12 *Packaging*: installed from Home Assistant's Marketplace from 2026.11 (it replaces HACS), from HACS before. |
@@ -496,7 +497,7 @@ No other service is called: no `vigie.drop_anchor` with typed coordinates (an an
 
 **Recentering the circle (OD-39, built in WP27, #81).** The anchor reaches the bottom before the button is pressed, by which time the boat has dropped back: the circle is centred on the boat, not on the anchor. Two buttons under the controls, disabled while the alarm is on:
 
-- *Recenter* (option A): the centre of the circle that best fits the swing track since the drop (least squares, Kåsa) is the anchor. Offered only after 10 min at anchor, with at least 20 track points covering at least 90° of the circle, and a fitted swing radius between 3 m and the watch's radius; otherwise the card says why (*too soon*, *not enough swing*, *the swing does not fit a circle inside the radius*) and offers to place the anchor by hand.
+- *Recenter* (option A): the centre of the circle that best fits the swing track since the drop (least squares, Kåsa) is the anchor. Offered only after 10 min at anchor, with at least 20 track points spanning at least 10 m and covering at least 90° of the circle, a fitted swing radius between 10 m (v0.40; was 3 m) and the watch's radius, and the points on the circle (RMS residual at most 20 % of the radius, v0.40); GPS noise (±3–5 m) around a boat that barely swung covers every angle around itself and fits a circle of a few metres centred on the boat, so it must never pass for a swing (#129); otherwise the card says why (*too soon*, *not enough swing*, *the swing does not fit a circle inside the radius*) and offers to place the anchor by hand.
 - *Move the anchor* (option B): the next tap on the map is the anchor.
 
 Either way the proposed circle is drawn dashed on the map and the card asks "Recenter Garnet's circle here? (12 m from the current one)"; only *Recenter* calls Vigie: `vigie.drop_anchor` with `config_entry_id` (found from the switch's device in Home Assistant's registries), `latitude`, `longitude` and `keep_since: true`, nothing else (the fourth call, F-ACARD-10). Vigie then moves the circle, keeps the radius and the arming time, so the swing track and the time at anchor carry on, and restarts the largest distance from the new point (§8.4, §9.6). An alarm, or the watch turned off, ends a recentering in progress.

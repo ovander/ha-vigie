@@ -6,6 +6,10 @@ versioning: SemVer.
 ## [Unreleased]
 
 ### Documentation
+- SPEC v0.40 §9.8, TEST v0.49: *Recenter* on the anchor card no longer takes GPS noise
+  around the boat for a swing (fixed in Vigie cards, #129).
+
+### Documentation
 - `CONTRIBUTING.md`: recording the receiver for the X-09 regression captures, step by
   step from any computer, with the privacy choice before sending (#2).
 
