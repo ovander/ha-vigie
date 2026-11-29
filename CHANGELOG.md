@@ -6,6 +6,10 @@ versioning: SemVer.
 ## [Unreleased]
 
 ### Documentation
+- SPEC v0.41 §9.8, TEST v0.50: *Recenter* shows the measured swing and offers a watch
+  radius from it (Vigie cards, #131).
+
+### Documentation
 - SPEC v0.40 §9.8, TEST v0.49: *Recenter* on the anchor card no longer takes GPS noise
   around the boat for a swing (fixed in Vigie cards, #129).
 

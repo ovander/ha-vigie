@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document ID | HA-SAIL-SPEC-001 |
-| Version | 0.40 (draft) |
+| Version | 0.41 (draft) |
 | Date | 2026-11-29 |
 | Owner | Olivier (Garnet & Jade Consulting) |
 | Status | Draft — open decisions in §14 |
@@ -18,6 +18,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 0.41 | 2026-11-29 | WP44 (#131), owner's request: §9.8 *Recenter* shows the measured swing (the fitted circle's radius, anchor to GPS antenna) and offers *Recenter, radius N m*, the swing plus a 10 m margin rounded up to the radius step, within its limits, in the same `vigie.drop_anchor` call (`radius`). Vigie has no chain length: the user sets the radius, and this lets it follow the chain really out. |
 | 0.40 | 2026-11-29 | WP43 (#129), user's report: §9.8 *Recenter* put the anchor on the boat when the boat had barely swung (GPS noise around the boat fitted a 3–5 m circle). The swing must now span at least 10 m, fit a circle of at least 10 m and lie on it (RMS residual ≤ 20 % of the radius). |
 | 0.39 | 2026-11-23 | WP42 (#125), owner's decision: §9.10 and OD-45 amended. Obtaining both noforeignland keys (boat and integration) is the end user's responsibility; the uploader provides none. The integration key field is required while no key is built in; format check relaxed to 8–128 characters without a space; Reconfigure keeps the integration key when its field is left empty. |
 | 0.38 | 2026-11-22 | WP41 (#111 follow-up, user's request): §9.1 `position_dm`, the own position as text in degrees and minutes, as on a chartplotter (`43° 30.000′ N 7° 15.500′ E`), the tracker's 5 m dead-band; `geo.format_dm`. |
@@ -501,6 +502,8 @@ No other service is called: no `vigie.drop_anchor` with typed coordinates (an an
 - *Move the anchor* (option B): the next tap on the map is the anchor.
 
 Either way the proposed circle is drawn dashed on the map and the card asks "Recenter Garnet's circle here? (12 m from the current one)"; only *Recenter* calls Vigie: `vigie.drop_anchor` with `config_entry_id` (found from the switch's device in Home Assistant's registries), `latitude`, `longitude` and `keep_since: true`, nothing else (the fourth call, F-ACARD-10). Vigie then moves the circle, keeps the radius and the arming time, so the swing track and the time at anchor carry on, and restarts the largest distance from the new point (§8.4, §9.6). An alarm, or the watch turned off, ends a recentering in progress.
+
+**Measured swing (v0.41, #131).** Vigie has no chain length: the user sets the watch radius (chain out, boat length, a margin for GPS noise). After a fit (option A) the question also shows the measured swing, the fitted circle's radius, i.e. the distance from the anchor to the GPS antenna (*Measured swing: 32 m*), and offers a second button, *Recenter, radius N m*: N is the swing plus 10 m, rounded up to the radius entity's step and kept within its limits. It sends the same `vigie.drop_anchor` call with `radius` as well (Vigie moves the circle, then applies the radius, §9.6). Not offered when N equals the current radius, nor after *Move the anchor* (option B measures nothing). *Recenter* alone keeps the radius.
 
 **Sound (OD-37).** None. Browsers block sound until the page has been touched, phones and tablets sleep, and the critical phone notification already rings through silent mode; a sound in the card would give a false sense of safety.
 

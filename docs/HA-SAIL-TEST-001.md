@@ -5,9 +5,9 @@
 | Item | Value |
 |---|---|
 | Document ID | HA-SAIL-TEST-001 |
-| Version | 0.49 (draft) |
+| Version | 0.50 (draft) |
 | Date | 2026-10-24 |
-| Parent specification | HA-SAIL-SPEC-001 v0.40 |
+| Parent specification | HA-SAIL-SPEC-001 v0.41 |
 | Owner | Olivier (Garnet & Jade Consulting) |
 | Status | Draft — open points in §10 |
 
@@ -17,6 +17,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 0.50 | 2026-11-29 | WP44 (#131, SPEC v0.41 §9.8): U-ACARD-10 (radius from the measured swing) new; F-ACARD-12 shows the measured swing and recenters with a radius from it; F-ACARD-13 offers no radius by hand; F-ACARD-10 allows `radius` on a recentering. Done in ovander/ha-vigie-card#26. |
 | 0.49 | 2026-11-29 | WP43 (#129, SPEC v0.40 §9.8): U-ACARD-09 adds GPS noise around a boat that barely swung (none, 10°, 30°: refused), a real 120° swing with the same noise (within 5 m) and an 8 m circle (refused). Done in ovander/ha-vigie-card#24. |
 | 0.48 | 2026-11-23 | WP42 (#125, SPEC v0.39 OD-45 amended): U-NFL-09 accepts any key of 8–128 characters without a space; F-NFL-01 checks the integration key field is required without a built-in key, optional with one, and that Reconfigure keeps the stored key when the field is empty. Done in ovander/ha-noforeignland#5. |
 | 0.47 | 2026-11-22 | WP41 (SPEC v0.38 §9.1): U-GEO-01 (degrees and minutes, hemispheres, rounding carry) new; F-ENT-03 checks `position_dm` and its dead-band, F-ENT-04 / F-HUB-03 its unavailability, F-ENT-07 counts 25 entities. Done. |
@@ -273,6 +274,7 @@ In the card repository (`test/unit/`), pure TypeScript functions, as §3.8; valu
 | U-ACARD-07 | Time at anchor: armed 59 s, 2 h 05 min, 26 h ago | `< 1 min`; `2 h 05`; `26 h 00` | Done |
 | U-ACARD-08 | Translations: every anchor-card key in `en` and `fr` | Same key sets, no empty string (with U-CARD-07) | Done |
 | U-ACARD-09 | Anchor from the swing (OD-39 A): points on a 30 m circle around 43.5° N, 7.25° E over 120°; ±3 m noise over 180°; 9 min at anchor; 9 points; 60° of arc; an 80 m circle with a 50 m watch; v0.49: 40 points 30 m from the anchor with ±3–4 m of noise and no swing, 10° or 30° of swing, then 120°; an 8 m circle over 180° | Centre within 0.01 m, radius 30 m, arc 120°; within 3 m; refused: too soon, too few, small arc, implausible; v0.49: refused as not enough swing for none, 10° and 30° (never the boat as anchor), within 5 m for 120°, refused for 8 m | Done |
+| U-ACARD-10 | Radius from the measured swing (#131), limits 10–500 m by 5: swings 32, 30, 0.4, 495, 5 m; a step of 10 with a minimum of 30 | 45, 40, 15, 500, 15 m; 30 and 50 m | Done |
 
 ### 3.10 Vigie dashboard — `U-DASH` (SPEC §9.9, P7)
 
@@ -432,10 +434,10 @@ In the card repository (`test/browser/`), as §4.7: headless Chromium, a fake `h
 | F-ACARD-07 | Swing track | One history request for the tracker since `armed_at`; the recorded positions drawn as a line; a new state adds a point without a new request; `track_hours: 0`: no request, no line | Done |
 | F-ACARD-08 | A refused call (Home Assistant error) | The error message shown in the card; states and controls unchanged | Done |
 | F-ACARD-09 | `hass.locale` French | Every card string and figure in French (`55,4 m`) | Done |
-| F-ACARD-10 | Every test above | The only calls are the five of SPEC §9.8 (recentering only with `keep_since: true`; *Drop again here* with `config_entry_id` only) on the configured entities, and the history request; never another service or entity | Done |
+| F-ACARD-10 | Every test above | The only calls are the five of SPEC §9.8 (recentering only with `keep_since: true`, with or without `radius` (v0.50); *Drop again here* with `config_entry_id` only) on the configured entities, and the history request; never another service or entity | Done |
 | F-ACARD-11 | Visual editor | Every option editable; a one-line configuration (`switch` only) round trips | Done |
-| F-ACARD-12 | Recenter on the swing (OD-39 A): anchor written 20 m north of the recorded swing, 15 min at anchor; then 5 min; then the drag alarm | Dashed preview and "Recenter garnet's circle here? (≈ 20 m…)"; *Cancel*: no call; *Recenter*: `vigie.drop_anchor` with the entry from the registries, `keep_since: true`, a point within 5 m of the swing's centre. *Too soon* with *Place it by hand*. Buttons disabled during the alarm | Done |
-| F-ACARD-13 | Move the anchor by hand (OD-39 B): tap the map | Preview at the tapped point; *Recenter* calls `vigie.drop_anchor` with exactly that point and `keep_since: true` | Done |
+| F-ACARD-12 | Recenter on the swing (OD-39 A): anchor written 20 m north of the recorded swing, 15 min at anchor; then 5 min; then the drag alarm | Dashed preview and "Recenter garnet's circle here? (≈ 20 m…)"; *Cancel*: no call; *Recenter*: `vigie.drop_anchor` with the entry from the registries, `keep_since: true`, a point within 5 m of the swing's centre. *Too soon* with *Place it by hand*. Buttons disabled during the alarm. v0.50: *Measured swing: N m* shown; *Recenter, radius R m* with R the swing + 10 m rounded up to 5 m sends `radius: R` in the same call | Done |
+| F-ACARD-13 | Move the anchor by hand (OD-39 B): tap the map | Preview at the tapped point; *Recenter* calls `vigie.drop_anchor` with exactly that point and `keep_since: true`; no measured swing and no radius offered (v0.50) | Done |
 | F-ACARD-14 | Drop again during the drag alarm (WP35): `anchor-drag` fixture, alarm on; then *Position lost*; then the watch armed without alarm | *Drop again here* shown; the warning names the boat, the radius and the distance from the current anchor; *Cancel*: no call; *Confirm*: `vigie.drop_anchor` with `config_entry_id` only. On *Position lost*, disabled with the reason. Not shown without an alarm | Done |
 
 ### 4.9 Vigie dashboard — `F-DASH` (SPEC §9.9, P7)
