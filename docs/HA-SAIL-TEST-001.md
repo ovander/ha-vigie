@@ -5,9 +5,9 @@
 | Item | Value |
 |---|---|
 | Document ID | HA-SAIL-TEST-001 |
-| Version | 0.48 (draft) |
+| Version | 0.49 (draft) |
 | Date | 2026-10-24 |
-| Parent specification | HA-SAIL-SPEC-001 v0.39 |
+| Parent specification | HA-SAIL-SPEC-001 v0.40 |
 | Owner | Olivier (Garnet & Jade Consulting) |
 | Status | Draft — open points in §10 |
 
@@ -17,6 +17,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 0.49 | 2026-11-29 | WP43 (#129, SPEC v0.40 §9.8): U-ACARD-09 adds GPS noise around a boat that barely swung (none, 10°, 30°: refused), a real 120° swing with the same noise (within 5 m) and an 8 m circle (refused). Done in ovander/ha-vigie-card#24. |
 | 0.48 | 2026-11-23 | WP42 (#125, SPEC v0.39 OD-45 amended): U-NFL-09 accepts any key of 8–128 characters without a space; F-NFL-01 checks the integration key field is required without a built-in key, optional with one, and that Reconfigure keeps the stored key when the field is empty. Done in ovander/ha-noforeignland#5. |
 | 0.47 | 2026-11-22 | WP41 (SPEC v0.38 §9.1): U-GEO-01 (degrees and minutes, hemispheres, rounding carry) new; F-ENT-03 checks `position_dm` and its dead-band, F-ENT-04 / F-HUB-03 its unavailability, F-ENT-07 counts 25 entities. Done. |
 | 0.46 | 2026-11-20 | Parent SPEC v0.37 (install from the Marketplace); no test change. |
@@ -271,7 +272,7 @@ In the card repository (`test/unit/`), pure TypeScript functions, as §3.8; valu
 | U-ACARD-06 | Config: missing `switch`; `switch.garnet_anchor_watch` alone; a switch not named `switch.<boat>_anchor_watch` without the other entities; `track_hours` negative | Error naming `switch`; derived `sensor.garnet_anchor_distance`, `binary_sensor.garnet_anchor_alarm`, `number.garnet_anchor_radius`, `device_tracker.garnet`; error naming the first missing entity; error naming `track_hours` | Done |
 | U-ACARD-07 | Time at anchor: armed 59 s, 2 h 05 min, 26 h ago | `< 1 min`; `2 h 05`; `26 h 00` | Done |
 | U-ACARD-08 | Translations: every anchor-card key in `en` and `fr` | Same key sets, no empty string (with U-CARD-07) | Done |
-| U-ACARD-09 | Anchor from the swing (OD-39 A): points on a 30 m circle around 43.5° N, 7.25° E over 120°; ±3 m noise over 180°; 9 min at anchor; 9 points; 60° of arc; an 80 m circle with a 50 m watch | Centre within 0.01 m, radius 30 m, arc 120°; within 3 m; refused: too soon, too few, small arc, implausible | Done |
+| U-ACARD-09 | Anchor from the swing (OD-39 A): points on a 30 m circle around 43.5° N, 7.25° E over 120°; ±3 m noise over 180°; 9 min at anchor; 9 points; 60° of arc; an 80 m circle with a 50 m watch; v0.49: 40 points 30 m from the anchor with ±3–4 m of noise and no swing, 10° or 30° of swing, then 120°; an 8 m circle over 180° | Centre within 0.01 m, radius 30 m, arc 120°; within 3 m; refused: too soon, too few, small arc, implausible; v0.49: refused as not enough swing for none, 10° and 30° (never the boat as anchor), within 5 m for 120°, refused for 8 m | Done |
 
 ### 3.10 Vigie dashboard — `U-DASH` (SPEC §9.9, P7)
 
